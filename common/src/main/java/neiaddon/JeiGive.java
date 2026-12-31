@@ -17,7 +17,7 @@ import neiaddon.event.SubscribeEvent;
 
 /**
  * NEI's Cheat Mode giving: a click on an item of JEI's list or of the bookmark panel gives it, left click the Stack Controls
- * amount (0 = one stack; a bookmark gives its own amount when it has one), right click one. Shift + click on JEI's list
+ * amount (0 = one stack), right click one. Shift + click on JEI's list
  * shows the recipes instead, and nothing is given while JEI's recipe screen is open, as in NEI. On while JEI's cheat mode
  * is on, or while this addon's Cheat Mode is (NEI's cheat mode gives items too). With EMI installed EMI shows the item list,
  * so the clicks on its stacks are Ctrl + click (see cheatingForClicks and onEmiListPressed).
@@ -67,6 +67,17 @@ public final class JeiGive {
     static boolean cheatingForClicks() {
         if (!EmiCompat.installed()) return cheating();
         return cheating() || EmiCompat.cheatMode();
+    }
+
+    /** Give an item from any list using the same mode, modifiers, quantity and destination. */
+    static boolean giveListClick(Screen screen, ItemStack stack, int button) {
+        if ((button != 0 && button != 1) || stack.isEmpty() || QuantityField.focused()
+            || RecipeHearts.isRecipesScreen(screen) || McCompat.shift() || !cheatingForClicks()) return false;
+        boolean emi = EmiCompat.installed();
+        if (emi && (!McCompat.ctrl() || McCompat.alt())) return false;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || !mc.player.containerMenu.getCarried().isEmpty()) return false;
+        return give(stack, button == 0 ? QuantityField.scrollMultiplier(stack) : 1, emi);
     }
 
     /** Gives {@code count} of the item the way JEI's cheat mode does; false when it cannot (a fluid, JEI not found). */
@@ -171,7 +182,7 @@ public final class JeiGive {
         }
     }
 
-    /** Cheat Mode over JEI's item list: the Stack Controls amount on left click, one on right click. */
+    /** Cheat Mode over JEI's item list, bookmarks, or lookup history. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     static void onMousePressed(ScreenEvent.MouseButtonPressed.Pre event) {
         int button = event.getButton();
@@ -186,9 +197,9 @@ public final class JeiGive {
             .isEmpty()) return;
         Optional<ITypedIngredient<?>> hovered = Calculator.runtime.getIngredientListOverlay()
             .getIngredientUnderMouse();
-        if (hovered.isEmpty()) return;
-        Optional<ItemStack> stack = hovered.get()
-            .getItemStack();
+        if (hovered.isEmpty()) hovered = Calculator.runtime.getBookmarkOverlay().getIngredientUnderMouse();
+        Optional<ItemStack> stack = hovered.flatMap(ITypedIngredient::getItemStack);
+        if (stack.isEmpty()) stack = JeiAreas.historyHovered((int) event.getMouseX(), (int) event.getMouseY());
         if (stack.isEmpty() || stack.get()
             .isEmpty()) return;
         if (McCompat.shift()) {
@@ -197,7 +208,7 @@ public final class JeiGive {
             event.setCanceled(true);
             return;
         }
-        if (give(stack.get(), button == 0 ? QuantityField.scrollMultiplier(stack.get()) : 1)) event.setCanceled(true);
+        if (giveListClick(event.getScreen(), stack.get(), button)) event.setCanceled(true);
     }
 
     /**
@@ -243,7 +254,7 @@ public final class JeiGive {
             if (stack.isEmpty()) return;
             used = button == 2
                 ? giveCursor(stack, 1)
-                : give(stack, button == 0 ? QuantityField.scrollMultiplier(stack) : 1, true);
+                : giveListClick(screen, stack, button);
         } else {
             if (stack.isEmpty()) {
                 Minecraft mc = Minecraft.getInstance();

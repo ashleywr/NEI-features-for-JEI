@@ -2151,16 +2151,6 @@ public final class BookmarkPanel {
         }
     }
 
-    /**
-     * Does a click on a bookmark give it? Without EMI: in JEI's or this addon's cheat mode, on any click. With EMI: in cheat mode
-     * (see {@link JeiGive#cheatingForClicks}) only with Ctrl held and not Shift or Alt, so a plain click shows the recipes as
-     * on EMI's list.
-     */
-    private static boolean giveClick() {
-        if (!EmiCompat.installed()) return JeiGive.cheating();
-        return JeiGive.cheatingForClicks() && McCompat.ctrl() && !McCompat.shift() && !McCompat.alt();
-    }
-
     /** A click on a bookmark (its press and release both on it, the mouse not dragged away): gives it or shows its recipes. */
     private static void clickCell(Screen screen, Cell c, int button) {
         Bookmarks.Entry e = c.entry();
@@ -2170,10 +2160,8 @@ public final class BookmarkPanel {
             Bees.showRecipes(e.itemId(), button == 0 ? RecipeIngredientRole.OUTPUT : RecipeIngredientRole.INPUT);
             return;
         }
-        // NEI Cheat Mode (not in the recipe screen): a click gives the item (left: see cheatAmount, right: one);
-        // JEI's show-recipes / show-uses keys over the bookmark still show its recipes
-        if (!RecipeHearts.isRecipesScreen(screen) && giveClick()
-            && JeiGive.give(stackOf(e), button == 0 ? cheatAmount(c) : 1, EmiCompat.installed())) {
+        // Wait until release so dragging a bookmark still works, then use the same give behavior as the item list.
+        if (JeiGive.giveListClick(screen, stackOf(e), button)) {
             return;
         }
         if (button == 0) {
@@ -2182,15 +2170,6 @@ public final class BookmarkPanel {
         } else {
             showRecipesOf(e, RecipeIngredientRole.INPUT);
         }
-    }
-
-    /**
-     * What a left click on a bookmark gives in Cheat Mode: NEI gives the bookmark's own amount, or the Stack Controls amount
-     * when it has none. A bookmark without an amount is saved as 0 (as 1 up to 1.4.6, so 1 counts as none too).
-     */
-    private static long cheatAmount(Cell c) {
-        long own = amountOf(c);
-        return own > 1 ? own : QuantityField.scrollMultiplier(stackOf(c.entry()));
     }
 
     /** Is the point over one of the panel's buttons, its page label, a group strip row or a bookmark? */

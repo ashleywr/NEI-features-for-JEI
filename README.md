@@ -264,7 +264,8 @@ Using with EMI below); the clicks below are without EMI.
 
 - **Left click** an item in JEI's list: gives the Stack Controls amount (0 = one stack). **Right click**: gives one.
   **Shift + click** still shows recipes.
-- **Left click** a bookmark: gives its own amount (or the Stack Controls amount). **Right click**: gives one. Fluid
+- The same clicks work on JEI's bookmarks and lookup history and the craftables panel.
+- **Left click** a bookmark: gives the Stack Controls amount. **Right click**: gives one. Fluid
   bookmarks give filled buckets.
 - With an item on the cursor over JEI's list or the bookmark panel: **left click deletes it**, right click removes one.
 - **G** over a crafting chain's strip gives everything the chain is missing (the red ingredients of its Shift tooltip),
@@ -385,8 +386,8 @@ Ctrl + Alt + scroll step. Type a number, click + / -, or scroll over it (Shift: 
 **Cheat mode with EMI**
 - Cheat mode is on when any of these allows it: EMI's own Cheat Mode setting (Always, or Creative Only while in
   creative), JEI's own cheat mode, or the N button on Cheat Mode.
-- **Ctrl + click** gives, as in EMI; plain clicks show recipes and uses. On a bookmark: Ctrl + left click gives its own
-  amount (or the Stack Controls amount), Ctrl + right click gives one.
+- **Ctrl + click** gives, as in EMI; plain clicks show recipes and uses. On a bookmark: Ctrl + left click gives the
+  Stack Controls amount, Ctrl + right click gives one.
 - Ctrl + left click on EMI's item list gives the Stack Controls amount (0 = one stack), Ctrl + right click gives one.
   The N button's Cheat Mode works there too, even with EMI's setting off.
 - With an item on the cursor, a click over the bookmark panel deletes it (right click removes one); over EMI's item

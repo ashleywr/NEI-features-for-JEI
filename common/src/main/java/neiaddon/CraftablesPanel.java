@@ -41,7 +41,7 @@ import neiaddon.event.ScreenEvent;
  * what the "+" button could fill in. Favorite recipes win over other recipes of the same item and come first.
  *
  * <p>
- * Left click: recipes of the item, right click: its uses, Shift + craft key: autocraft one run of what the inventory is
+ * Left click: recipes of the item, right click: its uses (or give in cheat mode), Shift + craft key: autocraft one run of what the inventory is
  * missing (Ctrl crafts it again even if the inventory holds it; #46, NEI has the Ctrl rule the other way),
  * wheel: scroll rows. The scan runs a few milliseconds per frame, at most every
  * 600 ms, and only when the inventory changed (or every 5 s), because creating JEI recipe layouts is slow.
@@ -575,6 +575,10 @@ public final class CraftablesPanel {
         if (r == null || !r.contains((int) event.getMouseX(), (int) event.getMouseY())) return;
         int index = indexAt(s, event.getMouseX(), event.getMouseY());
         if (index >= 0 && event.getButton() <= 1) {
+            if (JeiGive.giveListClick(s, results.get(index).out, event.getButton())) {
+                event.setCanceled(true);
+                return;
+            }
             BookmarkPanel.showRecipes(
                 results.get(index).out.copyWithCount(1),
                 event.getButton() == 0 ? RecipeIngredientRole.OUTPUT : RecipeIngredientRole.INPUT);
